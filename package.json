@@ -1,0 +1,13 @@
+{
+  "name": "spider-pool-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static discovery-layer site: content -> quality gate -> topic hubs -> sitemap",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "serve": "node src/serve.mjs",
+    "indexnow": "node src/indexnow.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

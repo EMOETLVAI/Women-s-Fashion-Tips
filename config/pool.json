@@ -1,0 +1,77 @@
+{
+  "site": {
+    "name": "Women's Fashion Tips",
+    "description": "Practical answers about bras, underwear, and what to wear under different outfits.",
+    "lang": "en",
+    "baseUrl": "https://emoetlvai.github.io/Women-s-Fashion-Tips",
+    "basePath": "/Women-s-Fashion-Tips",
+    "indexNowKey": "",
+    "analyticsId": ""
+  },
+  "build": {
+    "out": "dist",
+    "minTagPosts": 5,
+    "postsPerHubPage": 24,
+    "maxHubIndexPages": 3,
+    "relatedPerPost": 3,
+    "maxOutboundPerPost": 1,
+    "outbound": {
+      "enabled": false,
+      "note": "开启后每篇文章最多 1 条出站链接，只在主题匹配时出现，锚文本按页面哈希确定性轮换",
+      "targets": [
+        {
+          "url": "https://community.example.com/",
+          "label": "community",
+          "clusters": [
+            "Bra fit & style",
+            "What to wear under"
+          ],
+          "anchors": [
+            "the discussion threads on this",
+            "what people actually reported in practice",
+            "real-world answers from people who tried this"
+          ]
+        },
+        {
+          "url": "https://www.example.com/",
+          "label": "main-site",
+          "clusters": [
+            "Dresses & skirts",
+            "Shapewear & underwear",
+            "Occasions"
+          ],
+          "anchors": [
+            "the sizing guide",
+            "product measurements",
+            "the full size chart"
+          ]
+        }
+      ]
+    }
+  },
+  "thresholds": {
+    "gradeA": 80,
+    "gradeB": 60,
+    "aRequiresUniqueness": 2,
+    "enMinWords": 300,
+    "sentenceLenMin": 8,
+    "sentenceLenMax": 32,
+    "punctDensityMin": 0.02,
+    "factMinCount": 3,
+    "primaryDensityMin": 0.002,
+    "primaryDensityMax": 0.025,
+    "secondaryMin": 3,
+    "h2Min": 3,
+    "paraMin": 5,
+    "faqMin": 0,
+    "simhashHamming": 3,
+    "dupRateMax": 0.05,
+    "uniquenessMin": 1,
+    "communityMinWords": 150,
+    "communityMinFacts": 1,
+    "communityH2Min": 1,
+    "communityParaMin": 2,
+    "communityMinComments": 5,
+    "communityAComments": 20
+  }
+}

@@ -1,0 +1,57 @@
+name: Build and deploy pool site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # 每周一 03:00 UTC 重建：让 sitemap 的 lastmod 真实变化，
+    # 抓取频次靠"稳定的更新节奏"维持，不靠页面数量。
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # 零依赖构建：不需要 npm install
+      - name: Build static site
+        env:
+          POOL_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          POOL_BASE_PATH: /${{ github.event.repository.name }}
+        run: node src/build.mjs
+
+      - name: Show build summary
+        run: |
+          echo "### Build summary" >> $GITHUB_STEP_SUMMARY
+          node -e "const r=require('./build-report.json');console.log(JSON.stringify({usable:r.input.usable,grades:r.qa.byGrade,sitemap:r.sitemapUrls,groups:r.groups},null,2))" >> $GITHUB_STEP_SUMMARY
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
