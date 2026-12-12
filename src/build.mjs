@@ -9,7 +9,7 @@
 //   /about/                站内说明（信任基础）
 //   /sitemap.xml           索引 + 分片
 //   /robots.txt  /llms.txt  /<indexnow-key>.txt
-import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rm, readdir, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import { stripMarkup, escapeHtml, slugify, simhash, tokenize, lengthOf } from './lib/text.mjs';
 import { stripWebNoise, rebuildStructure, rebuildCommunity } from './lib/clean.mjs';
@@ -435,6 +435,20 @@ await writeFile(path.join(OUT, '404.html'), page({
   body: `<h1>Page not found</h1><p><a href="${href('/')}">Back to home</a></p>`
 }), 'utf8');
 await writeFile(path.join(OUT, '.nojekyll'), '', 'utf8');
+
+// 4.11 搜索引擎验证文件：用户会把 google<hash>.html / BingSiteAuth.xml 传到仓库根目录，
+// 但线上部署的是 dist/，所以必须复制进产物，否则访问是 404。
+try {
+  const rootFiles = await readdir(ROOT);
+  for (const f of rootFiles) {
+    if (/^google[0-9a-f]+\.html$/i.test(f) || f === 'BingSiteAuth.xml') {
+      await copyFile(path.join(ROOT, f), path.join(OUT, f));
+      console.log('[verify] 复制验证文件:', f);
+    }
+  }
+} catch (e) {
+  console.log('[verify] 复制验证文件跳过:', e.message);
+}
 
 // 4.10 搜索引擎验证文件（文件方式，比 meta 标签更省事）
 // Google 给的是一个 google<hash>.html 文件名，内容固定；Bing 给 BingSiteAuth.xml。
