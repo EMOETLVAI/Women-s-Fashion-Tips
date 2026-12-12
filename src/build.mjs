@@ -392,6 +392,10 @@ await writeFile(path.join(OUT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${chunks.map((_, i) => `  <sitemap><loc>${url(`/sitemap-${i + 1}.xml`)}</loc><lastmod>${now}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>\n`, 'utf8');
 
 // 4.6 robots.txt
+// 注意：不要在这里列 C 级页面的 URL。用 "#" 注释对爬虫没有任何作用
+// （要屏蔽得写 Disallow:），只会把内部质量分级信息暴露在公开文件里、
+// 并让 robots.txt 臃肿。C 级页面本来就没有生成文件，访问是 404，不需要额外处理。
+// 变量 noindexed 保留，供后面的构建报告统计使用。
 const noindexed = entities.filter((e) => !e.qa.policy.inSitemap).map((e) => `/${e.slug}/`);
 await writeFile(path.join(OUT, 'robots.txt'), [
   'User-agent: *',
@@ -400,10 +404,7 @@ await writeFile(path.join(OUT, 'robots.txt'), [
   'Disallow: /*?sort=',
   '',
   `Sitemap: ${url('/sitemap.xml')}`,
-  '',
-  `# ${noindexed.length} pages graded C (below quality gate, not published)`,
-  ...noindexed.slice(0, 60).map((u) => `# ${u}`),
-  ...(noindexed.length > 60 ? [`# ... and ${noindexed.length - 60} more`] : [])
+  ''
 ].join('\n'), 'utf8');
 
 // 4.7 llms.txt
