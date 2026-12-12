@@ -113,11 +113,10 @@ echo [OK] staging area clean
 echo.
 
 REM 8. commit
-REM No interactive prompt here: "set /p" looks like it hangs when the user
-REM expects it to just proceed. Use a fixed message with a date instead.
+REM No interactive prompt (it looks like a hang) and no date parsing
+REM (non-English Windows returns a localized weekday name, which breaks token parsing).
 echo [4/5] commit
-for /f "tokens=1-3 delims=/- " %%a in ('date /t') do set TODAY=%%a-%%b-%%c
-git commit -m "update: rebuild pool site %TODAY%"
+git commit -m "update: rebuild pool site"
 if errorlevel 1 echo [NOTE] nothing new to commit, continuing to push
 
 REM 9. push
