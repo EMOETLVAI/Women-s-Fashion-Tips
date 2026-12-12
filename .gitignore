@@ -11,3 +11,6 @@ desktop.ini
 *.log
 tmp/
 .cache/
+
+# IndexNow 提交记录（本地状态，不推送）
+.indexnow-state.json
