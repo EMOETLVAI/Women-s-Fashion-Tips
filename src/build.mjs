@@ -4,7 +4,7 @@
 //
 // 站点结构（刻意保持极小）：
 //   /                      首页：主题入口（只列有 A/B 页的标签）
-//   /tag/<slug>/           标签 hub（分页，前 3 页 index，其余 noindex）
+//   /topics/<slug>/           topic hub（分页，前 3 页 index，其余 noindex）
 //   /<slug>/               内容页（A/B index，C noindex）
 //   /about/                站内说明（信任基础）
 //   /sitemap.xml           索引 + 分片
@@ -125,9 +125,13 @@ footer.site{margin-top:44px;font-size:13px;color:var(--muted);border-top:1px sol
 .noindex{font-size:12px;color:#b33;margin-bottom:10px}
 `;
 
-function page({ title, desc, canonical, robots, crumb, body, jsonLd, related }) {
+function page({ title, desc, canonical, robots, crumb, body, jsonLd, related, notice }) {
+  // notice：是否显示"本页不参与索引"的提示。
+  // 默认跟随 robots，但 404 页要显式传 false —— 那是错误页，不该说"存在用于站点结构"。
+  const showNotice = notice === undefined ? robots.includes('noindex') : notice;
+  const v = cfg.site.verification || {};
   return `<!DOCTYPE html>
-<html lang="${cfg.site.lang}">
+<html lang="${cfg.site.lang || 'en'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -135,6 +139,8 @@ function page({ title, desc, canonical, robots, crumb, body, jsonLd, related }) 
 <meta name="description" content="${escapeHtml(desc)}">
 <meta name="robots" content="${robots}">
 <link rel="canonical" href="${canonical}">
+${v.google ? `<meta name="google-site-verification" content="${escapeHtml(v.google)}">` : ''}
+${v.bing ? `<meta name="msvalidate.01" content="${escapeHtml(v.bing)}">` : ''}
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 <style>${CSS}</style>
 </head>
@@ -144,7 +150,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
   <nav><a href="${href('/about/')}">About</a></nav>
 </header>
 ${crumb ? `<nav class="crumb">${crumb}</nav>` : ''}
-${robots.includes('noindex') ? '<p class="noindex">This page is not indexed; it exists for site structure.</p>' : ''}
+${showNotice ? '<p class="noindex">This page is not indexed; it exists for site structure.</p>' : ''}
 ${body}
 ${related || ''}
 <footer class="site"><p>${escapeHtml(cfg.site.name)} — content updated ${new Date().toISOString().slice(0, 10)}</p></footer>
@@ -283,7 +289,7 @@ for (const e of entities) {
     .slice(0, cfg.build.relatedPerPost);
 
   const rel = [];
-  if (hubTag) rel.push(`<a href="${href(`/tag/${hubTag.slug}/`)}">All ${escapeHtml(hubTag.word)} guides</a>`);
+  if (hubTag) rel.push(`<a href="${href(`/topics/${hubTag.slug}/`)}">All ${escapeHtml(hubTag.word)} guides</a>`);
   for (const s of siblings) rel.push(`<a href="${href(`/${s.slug}/`)}">${escapeHtml(s.title)}</a>`);
   const relatedHtml = rel.length ? `<div class="related"><h2>Related</h2>${rel.join('')}</div>` : '';
 
@@ -297,7 +303,7 @@ for (const e of entities) {
     desc: lead.replace(/\s+/g, ' ').slice(0, 155),
     canonical: url(`/${e.slug}/`),
     robots: q.policy.robots,
-    crumb: `<a href="${href('/')}">Home</a> / ${hubTag ? `<a href="${href(`/tag/${hubTag.slug}/`)}">${escapeHtml(hubTag.word)}</a> / ` : ''}${escapeHtml(e.title.slice(0, 60))}`,
+    crumb: `<a href="${href('/')}">Home</a> / ${hubTag ? `<a href="${href(`/topics/${hubTag.slug}/`)}">${escapeHtml(hubTag.word)}</a> / ` : ''}${escapeHtml(e.title.slice(0, 60))}`,
     body: `<h1>${escapeHtml(e.title)}</h1>\n<p class="lead">${escapeHtml(lead)}</p>\n${md2html(e.body)}\n${outboundHtml(outboundFor(e))}\n<p class="meta">Updated ${now} · Grade ${q.grade}${e.comments ? ` · ${e.comments} replies` : ''}</p>`,
     jsonLd, related: relatedHtml
   });
@@ -314,11 +320,11 @@ for (const t of hubTags) {
   for (let p = 1; p <= pageCount; p++) {
     const slice = posts.slice((p - 1) * per, p * per);
     const indexPath = p <= cfg.build.maxHubIndexPages;
-    const loc = p === 1 ? `/tag/${t.slug}/` : `/tag/${t.slug}/page/${p}/`;
+    const loc = p === 1 ? `/topics/${t.slug}/` : `/topics/${t.slug}/page/${p}/`;
     const list = slice.map((e) => `<li><a href="${href(`/${e.slug}/`)}">${escapeHtml(e.title)}</a><div class="sub">${escapeHtml(e.primary)}${e.comments ? ` · ${e.comments} replies` : ''}</div></li>`).join('');
     const pager = [];
-    if (p > 1) pager.push(`<a href="${href(p === 2 ? `/tag/${t.slug}/` : `/tag/${t.slug}/page/${p - 1}/`)}">← Previous</a>`);
-    if (p < pageCount) pager.push(`<a href="${href(`/tag/${t.slug}/page/${p + 1}/`)}">Next →</a>`);
+    if (p > 1) pager.push(`<a href="${href(p === 2 ? `/topics/${t.slug}/` : `/topics/${t.slug}/page/${p - 1}/`)}">← Previous</a>`);
+    if (p < pageCount) pager.push(`<a href="${href(`/topics/${t.slug}/page/${p + 1}/`)}">Next →</a>`);
     const html = page({
       title: `${t.word} — all guides (${p}/${pageCount}) | ${cfg.site.name}`,
       desc: `All ${posts.length} guides about ${t.word}.`,
@@ -328,7 +334,7 @@ for (const t of hubTags) {
       body: `<h1>${escapeHtml(t.word)}</h1><p class="lead">${posts.length} guides on ${escapeHtml(t.word)}.</p><ul class="hub-list">${list}</ul>${pager.length ? `<div class="pager">${pager.join('')}</div>` : ''}`,
       jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.word, inLanguage: 'en' }
     });
-    const dir = p === 1 ? path.join(OUT, 'topics', t.slug) : path.join(OUT, 'tag', t.slug, 'page', String(p));
+    const dir = p === 1 ? path.join(OUT, 'topics', t.slug) : path.join(OUT, 'topics', t.slug, 'page', String(p));
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, 'index.html'), html, 'utf8');
     if (indexPath) inSitemap.push({ loc: url(loc), priority: 0.6 });
@@ -337,7 +343,7 @@ for (const t of hubTags) {
 
 // 4.3 首页
 const hubList = hubTags
-  .map((t) => `<li><a href="${href(`/tag/${t.slug}/`)}">${escapeHtml(t.word)}</a><div class="sub">${t.posts.length} guides</div></li>`)
+  .map((t) => `<li><a href="${href(`/topics/${t.slug}/`)}">${escapeHtml(t.word)}</a><div class="sub">${t.posts.length} guides</div></li>`)
   .join('');
 const latest = entities
   .filter((e) => e.qa.policy.inSitemap && e.qa.grade === 'A')
@@ -424,10 +430,23 @@ await writeFile(path.join(OUT, '404.html'), page({
   desc: 'Page not found',
   canonical: url('/404.html'),
   robots: 'noindex,follow',
+  notice: false,
   crumb: '',
   body: `<h1>Page not found</h1><p><a href="${href('/')}">Back to home</a></p>`
 }), 'utf8');
 await writeFile(path.join(OUT, '.nojekyll'), '', 'utf8');
+
+// 4.10 搜索引擎验证文件（文件方式，比 meta 标签更省事）
+// Google 给的是一个 google<hash>.html 文件名，内容固定；Bing 给 BingSiteAuth.xml。
+const ver = cfg.site.verification || {};
+if (ver.googleFile && ver.googleFileContent) {
+  await writeFile(path.join(OUT, ver.googleFile), ver.googleFileContent, 'utf8');
+  console.log(`[verify] 生成 Google 验证文件: ${ver.googleFile}`);
+}
+if (ver.bingFile && ver.bingFileContent) {
+  await writeFile(path.join(OUT, ver.bingFile), ver.bingFileContent, 'utf8');
+  console.log(`[verify] 生成 Bing 验证文件: ${ver.bingFile}`);
+}
 
 // ---------- 5) 构建报告 ----------
 const buildReport = {

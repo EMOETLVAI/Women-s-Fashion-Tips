@@ -6,7 +6,11 @@
     "baseUrl": "https://emoetlvai.github.io/Women-s-Fashion-Tips",
     "basePath": "/Women-s-Fashion-Tips",
     "indexNowKey": "",
-    "analyticsId": ""
+    "analyticsId": "",
+    "verification": {
+      "google": "M1YJU0nVbObBWE0Am6s2mv9N9x5iPrLe3IvkxNzoDvg",
+      "bing": ""
+    }
   },
   "build": {
     "out": "dist",
