@@ -170,6 +170,14 @@ function outboundFor(entity) {
   // 用 slug 的字符和做确定性选择，保证每次构建结果一致
   const sum = [...entity.slug].reduce((a, c) => a + c.charCodeAt(0), 0);
   const t = targets[sum % targets.length];
+
+  // ratio(0-1)：只有这一比例的页面才输出链接。
+  // 为什么要限流：290 篇文章若每篇都指向同一个电商域名，等于 290 条定向外链，
+  // 是典型的链接操控特征。30% 左右既能帮主站被尽早发现，又不形成密集模式。
+  const ratio = t.ratio ?? cfgOut.ratio ?? 1;
+  if (ratio < 1 && (sum % 1000) / 1000 >= ratio) return null;
+
+  // 锚文本按哈希轮换：品牌词、品类词、自然描述混用，避免全站同一锚文本
   const anchors = t.anchors?.length ? t.anchors : [t.label || 'related'];
   return { url: t.url, anchor: anchors[sum % anchors.length], label: t.label };
 }

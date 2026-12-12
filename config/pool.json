@@ -5,7 +5,7 @@
     "lang": "en",
     "baseUrl": "https://emoetlvai.github.io/Women-s-Fashion-Tips",
     "basePath": "/Women-s-Fashion-Tips",
-    "indexNowKey": "",
+    "indexNowKey": "1emoetbreastliftboobtapeadhesivestickybra",
     "analyticsId": "",
     "verification": {
       "google": "M1YJU0nVbObBWE0Am6s2mv9N9x5iPrLe3IvkxNzoDvg",
@@ -20,34 +20,31 @@
     "relatedPerPost": 3,
     "maxOutboundPerPost": 1,
     "outbound": {
-      "enabled": false,
-      "note": "开启后每篇文章最多 1 条出站链接，只在主题匹配时出现，锚文本按页面哈希确定性轮换",
+      "enabled": true,
+      "ratio": 0.3,
+      "note": "每页最多 1 条外链；ratio 控制只有 30% 的页面输出，避免形成密集定向外链",
       "targets": [
         {
-          "url": "https://community.example.com/",
-          "label": "community",
+          "url": "https://emoetbra.com/",
+          "label": "main-site",
+          "ratio": 0.3,
           "clusters": [
             "Bra fit & style",
-            "What to wear under"
-          ],
-          "anchors": [
-            "the discussion threads on this",
-            "what people actually reported in practice",
-            "real-world answers from people who tried this"
-          ]
-        },
-        {
-          "url": "https://www.example.com/",
-          "label": "main-site",
-          "clusters": [
             "Dresses & skirts",
             "Shapewear & underwear",
-            "Occasions"
+            "What to wear under",
+            "Occasions",
+            "Care & sizing"
           ],
           "anchors": [
-            "the sizing guide",
-            "product measurements",
-            "the full size chart"
+            "the EMOET fitted bra range",
+            "EMOET cleavage boost bras",
+            "the shape tape by EMOET",
+            "fitted bras that lift",
+            "the strapless options in the shop",
+            "shape tape for backless outfits",
+            "the bra styles mentioned here",
+            "the fitted bra collection"
           ]
         }
       ]
